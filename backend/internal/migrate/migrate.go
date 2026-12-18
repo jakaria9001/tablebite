@@ -31,11 +31,13 @@ func Up(ctx context.Context, db *pgxpool.Pool, dir string) error {
 	}
 	sort.Strings(files)
 
-	for _, file := range files {
-		version, err := migrationVersion(filepath.Base(file))
-		if err != nil {
-			return err
-		}
+	versions, err := migrationVersions(files)
+	if err != nil {
+		return err
+	}
+
+	for i, file := range files {
+		version := versions[i]
 
 		var applied bool
 		if err := db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM schema_migrations WHERE version = $1)`, version).Scan(&applied); err != nil {
@@ -73,6 +75,26 @@ func Up(ctx context.Context, db *pgxpool.Pool, dir string) error {
 func ensureTable(ctx context.Context, db *pgxpool.Pool) error {
 	_, err := db.Exec(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`)
 	return err
+}
+
+// migrationVersions parses each file's version and rejects duplicates, which
+// would otherwise cause all but the first file of a version to be skipped.
+func migrationVersions(files []string) ([]int, error) {
+	versions := make([]int, len(files))
+	seen := make(map[int]string, len(files))
+	for i, file := range files {
+		name := filepath.Base(file)
+		version, err := migrationVersion(name)
+		if err != nil {
+			return nil, err
+		}
+		if prev, ok := seen[version]; ok {
+			return nil, fmt.Errorf("duplicate migration version %d: %q and %q", version, prev, name)
+		}
+		seen[version] = name
+		versions[i] = version
+	}
+	return versions, nil
 }
 
 func migrationVersion(name string) (int, error) {
