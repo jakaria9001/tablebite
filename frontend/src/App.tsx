@@ -13,11 +13,10 @@ import AdminReviewsPage from "./pages/AdminReviewsPage";
 import AdminBannersPage from "./pages/AdminBannersPage";
 import AdminTablesPage from "./pages/AdminTablesPage";
 import AdminKitchenAvailabilityPage from "./pages/AdminKitchenAvailabilityPage";
-import AdminLoginPage from "./pages/AdminLoginPage";
 import HomePage from "./pages/HomePage";
 import MenuPage from "./pages/MenuPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import { AdminRoute } from "./components/common/AdminRoute";
+import { AdminLoginRedirect, AdminRoute } from "./components/common/AdminRoute";
 import { NetworkStatus } from "./components/common/NetworkStatus";
 
 function TableRouteMenuPage() {
@@ -82,7 +81,7 @@ export default function App() {
         <Route path="/menu" element={<MenuPage />} />
         <Route path="/table/:tableNumber/:token" element={<TableRouteMenuPage />} />
         <Route path="/cart" element={<CartPage />} />
-        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin/login" element={<AdminLoginRedirect />} />
         <Route path="/admin" element={<AdminRoute><AdminDashboardPage /></AdminRoute>} />
         <Route path="/admin/menu" element={<AdminRoute><AdminMenuPage /></AdminRoute>} />
         <Route path="/admin/categories" element={<AdminRoute><AdminCategoriesPage /></AdminRoute>} />
