@@ -1003,7 +1003,7 @@ func (r *MenuRepository) CreateBanner(ctx context.Context, payload model.BannerP
 
 	if err := r.db.QueryRow(ctx, `INSERT INTO banners (restaurant_id, title, subtitle, image_url, cta_label, cta_url, display_order, starts_at, ends_at, is_active)
 	VALUES ($1, $2, $3, $4, $5, $6, $7, $8::timestamptz, $9::timestamptz, $10)
-	RETURNING id, title, subtitle, COALESCE(image_url, ''), COALESCE(cta_label, ''), COALESCE(cta_url, ''), display_order, to_char(starts_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD"T"HH24:MI'), to_char(ends_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD"T"HH24:MI'), is_active`, restaurantID, payload.Title, payload.Subtitle, payload.ImageURL, payload.CTALabel, payload.CTAURL, nextOrder, parseOptionalTimestamp(payload.StartsAt), parseOptionalTimestamp(payload.EndsAt), payload.IsActive).Scan(&out.ID, &out.Title, &out.Subtitle, &out.ImageURL, &out.CTALabel, &out.CTAURL, &out.DisplayOrder, &out.StartsAt, &out.EndsAt, &out.IsActive); err != nil {
+	RETURNING id, title, subtitle, COALESCE(image_url, ''), COALESCE(cta_label, ''), COALESCE(cta_url, ''), display_order, COALESCE(to_char(starts_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD"T"HH24:MI'), ''), COALESCE(to_char(ends_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD"T"HH24:MI'), ''), is_active`, restaurantID, payload.Title, payload.Subtitle, payload.ImageURL, payload.CTALabel, payload.CTAURL, nextOrder, parseOptionalTimestamp(payload.StartsAt), parseOptionalTimestamp(payload.EndsAt), payload.IsActive).Scan(&out.ID, &out.Title, &out.Subtitle, &out.ImageURL, &out.CTALabel, &out.CTAURL, &out.DisplayOrder, &out.StartsAt, &out.EndsAt, &out.IsActive); err != nil {
 		return out, fmt.Errorf("create banner: %w", err)
 	}
 	return out, nil
@@ -1028,7 +1028,7 @@ func (r *MenuRepository) UpdateBanner(ctx context.Context, payload model.BannerP
 
 	if err := r.db.QueryRow(ctx, `UPDATE banners SET title = $3, subtitle = $4, image_url = $5, cta_label = $6, cta_url = $7, starts_at = $8::timestamptz, ends_at = $9::timestamptz, is_active = $10, updated_at = NOW()
 	WHERE id = $1 AND restaurant_id = $2
-	RETURNING id, title, subtitle, COALESCE(image_url, ''), COALESCE(cta_label, ''), COALESCE(cta_url, ''), display_order, to_char(starts_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD"T"HH24:MI'), to_char(ends_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD"T"HH24:MI'), is_active`, payload.ID, restaurantID, payload.Title, payload.Subtitle, payload.ImageURL, payload.CTALabel, payload.CTAURL, parseOptionalTimestamp(payload.StartsAt), parseOptionalTimestamp(payload.EndsAt), payload.IsActive).Scan(&out.ID, &out.Title, &out.Subtitle, &out.ImageURL, &out.CTALabel, &out.CTAURL, &out.DisplayOrder, &out.StartsAt, &out.EndsAt, &out.IsActive); err != nil {
+	RETURNING id, title, subtitle, COALESCE(image_url, ''), COALESCE(cta_label, ''), COALESCE(cta_url, ''), display_order, COALESCE(to_char(starts_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD"T"HH24:MI'), ''), COALESCE(to_char(ends_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD"T"HH24:MI'), ''), is_active`, payload.ID, restaurantID, payload.Title, payload.Subtitle, payload.ImageURL, payload.CTALabel, payload.CTAURL, parseOptionalTimestamp(payload.StartsAt), parseOptionalTimestamp(payload.EndsAt), payload.IsActive).Scan(&out.ID, &out.Title, &out.Subtitle, &out.ImageURL, &out.CTALabel, &out.CTAURL, &out.DisplayOrder, &out.StartsAt, &out.EndsAt, &out.IsActive); err != nil {
 		return out, fmt.Errorf("update banner: %w", err)
 	}
 	return out, nil

@@ -45,10 +45,10 @@ The importer preserves:
 
 1. Copy `.env.example` to `.env` and adjust PostgreSQL credentials if needed.
 2. Ensure PostgreSQL is running and the `tablebite` database exists.
-3. From PowerShell:
+3. From PowerShell (`-ExecutionPolicy Bypass` is only needed if script execution is disabled on your machine):
 
 ```powershell
-.\scripts\dev.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\dev.ps1
 ```
 
 From Bash:
@@ -60,6 +60,8 @@ From Bash:
 Those scripts install frontend dependencies when needed, download Go dependencies, run migrations, seed the menu, and start the Go API + Vite frontend.
 
 ## Manual commands
+
+Only `cmd/server` reads `.env` itself; export the `.env` variables (at least `DATABASE_URL`) into your shell before running `migrate`, `seed-menu`, or `create-admin` manually.
 
 Backend:
 

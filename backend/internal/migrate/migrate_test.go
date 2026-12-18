@@ -24,6 +24,32 @@ func TestMigrationVersion(t *testing.T) {
 	}
 }
 
+func TestMigrationVersionsRejectsDuplicates(t *testing.T) {
+	if _, err := migrationVersions([]string{"006_a.sql", "006_b.sql"}); err == nil {
+		t.Fatal("expected duplicate migration versions to fail")
+	}
+	got, err := migrationVersions([]string{"001_a.sql", "002_b.sql"})
+	if err != nil || len(got) != 2 || got[0] != 1 || got[1] != 2 {
+		t.Fatalf("migrationVersions = %v, %v; want [1 2]", got, err)
+	}
+}
+
+func TestMigrationFilesHaveUniqueVersions(t *testing.T) {
+	entries, err := os.ReadDir(filepath.Join("..", "..", "migrations"))
+	if err != nil {
+		t.Fatalf("read migrations: %v", err)
+	}
+	var files []string
+	for _, entry := range entries {
+		if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".sql") {
+			files = append(files, entry.Name())
+		}
+	}
+	if _, err := migrationVersions(files); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestMigrationFilesAreNumberedAndContainSQL(t *testing.T) {
 	entries, err := os.ReadDir(filepath.Join("..", "..", "migrations"))
 	if err != nil {
