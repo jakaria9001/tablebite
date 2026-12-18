@@ -3,16 +3,23 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getAdminMe, logoutAdmin } from "../../api/auth";
 import { useCart } from "../../context/CartContext";
 import { useRestaurantSettings } from "../../hooks/useRestaurantSettings";
+import { AdminLoginModal } from "../common/AdminLoginModal";
 import { FallbackImage } from "../common/FallbackImage";
+
+// Set by AdminRoute when an unauthenticated visitor opens an admin page.
+export type AdminLoginRequestState = { adminLogin?: { from: string } };
 
 export function Header() {
   const { itemCount } = useCart();
   const { settings } = useRestaurantSettings();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [adminVerified, setAdminVerified] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const loginRequest = (location.state as AdminLoginRequestState | null)?.adminLogin;
+  const showLogin = loginOpen || Boolean(loginRequest);
   const restaurantName = settings.restaurant_name?.trim() || "Restaurant";
   const logo = settings.logo?.trim();
 
@@ -56,6 +63,35 @@ export function Header() {
     navigate("/");
   }
 
+  async function handleProfile() {
+    setMobileMenuOpen(false);
+    if (adminVerified) {
+      navigate("/admin");
+      return;
+    }
+    // The initial session check may still be in flight, so confirm before prompting.
+    try {
+      await getAdminMe();
+      setAdminVerified(true);
+      navigate("/admin");
+    } catch {
+      setLoginOpen(true);
+    }
+  }
+
+  function closeLogin() {
+    setLoginOpen(false);
+    if (loginRequest) {
+      navigate(location.pathname + location.hash, { replace: true, state: null });
+    }
+  }
+
+  function handleLoginSuccess() {
+    setLoginOpen(false);
+    setAdminVerified(true);
+    navigate(loginRequest?.from ?? "/admin", { replace: Boolean(loginRequest) });
+  }
+
   const showLogout = adminVerified && location.pathname === "/admin";
   const navItems = [
     { label: "HOME", to: "/" },
@@ -63,7 +99,7 @@ export function Header() {
     { label: "ABOUT", href: "/#about" },
     { label: "GALLERY", href: "/#gallery" },
     { label: "CONTACT", href: "/#contact" },
-    showLogout ? { label: "LOGOUT", action: handleLogout } : { label: "PROFILE", to: "/admin" },
+    showLogout ? { label: "LOGOUT", action: handleLogout } : { label: "PROFILE", action: handleProfile },
   ];
 
   return (
@@ -149,6 +185,7 @@ export function Header() {
           </Link>
         </div>
       </div>
+      {showLogin ? <AdminLoginModal onClose={closeLogin} onSuccess={handleLoginSuccess} /> : null}
     </header>
   );
 }
